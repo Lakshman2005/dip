@@ -1,0 +1,14 @@
+fastapi
+uvicorn
+python-multipart
+opencv-python
+numpy
+scikit-image
+pydantic
+torch
+torchvision
+pillow
+pytorch-msssim
+matplotlib
+PyWavelets
+requests

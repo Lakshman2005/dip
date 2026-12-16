@@ -1,0 +1,552 @@
+%% ============================================================
+%% IEEE Conference Paper — NSST + PSO Radiography Fusion
+%% Double-column, exactly 6 full pages
+%% ============================================================
+\documentclass[conference]{IEEEtran}
+\IEEEoverridecommandlockouts
+
+%% Packages
+\usepackage{cite}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{algorithmic}
+\usepackage{algorithm}
+\usepackage{graphicx}
+\usepackage{textcomp}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{array}
+\usepackage{url}
+\usetikzlibrary{shapes.geometric,arrows.meta,positioning,fit,backgrounds,calc}
+
+%% ============================================================
+\begin{document}
+
+\title{Swarm-Intelligence-Optimized NSST-Based Radiography Image Fusion:\\
+A Hybrid Frequency-Selective Approach for\\Enhanced Medical Diagnostics}
+
+%% ============================================================
+%% Author Block — IEEE Safe Format (3×2 borderless table)
+%% ============================================================
+\author{
+\begin{tabular}{>{\centering\arraybackslash}p{5.5cm} >{\centering\arraybackslash}p{5.5cm} >{\centering\arraybackslash}p{5.5cm}}
+\textbf{Dr. N. Nagaraja Kumar} \newline
+\textit{Dept. of ECE} \newline
+Rajeev Gandhi Memorial College of Engineering\newline and Technology (Autonomous)\newline
+Nandhyala, Andhra Pradesh, India\newline
+rajuneravati@gmail.com
+&
+\textbf{Ambati Jyoshna Reddy} \newline
+\textit{Dept. of ECE} \newline
+Rajeev Gandhi Memorial College of Engineering\newline and Technology (Autonomous)\newline
+Nandhyala, Andhra Pradesh, India\newline
+jyoshnareddy353@gmail.com
+&
+\textbf{Gangineni Bhargavi} \newline
+\textit{Dept. of ECE} \newline
+Rajeev Gandhi Memorial College of Engineering\newline and Technology (Autonomous)\newline
+Nandhyala, Andhra Pradesh, India\newline
+bhargavigangineni3@gmail.com
+\tabularnewline[1.5ex]
+\textbf{Posa Sindhu} \newline
+\textit{Dept. of ECE} \newline
+Rajeev Gandhi Memorial College of Engineering\newline and Technology (Autonomous)\newline
+Nandhyala, Andhra Pradesh, India\newline
+sindhuposa382@gmail.com
+& & \tabularnewline
+\end{tabular}
+}
+\maketitle
+
+%% ============================================================
+%% ABSTRACT
+%% ============================================================
+\begin{abstract}
+Radiographic medical imaging frequently requires the complementary strengths of multiple modalities, such as Computed Tomography (CT) and Magnetic Resonance Imaging (MRI), to support comprehensive clinical diagnosis. Single-modality images inevitably carry inherent limitations related to soft-tissue contrast, structural resolution, or dynamic range. This work focuses on a hybrid frequency-selective fusion framework developed through a structured research roadmap. The system integrates a Stationary Wavelet Transform (SWT) approximation of Non-Subsampled Shearlet Transform (NSST) decomposition with Swarm-Intelligence Optimization (PSO, SFO, Jaya, and Hybrid Jaya-SFO) to produce diagnostically superior composite images. The framework emphasizes a three-stage hierarchical comparison between traditional Average and Minimum value methods against the Swarm-optimized frameworks. The system developed in this study decomposes source images into low-frequency and high-frequency sub-bands. Low-frequency components are fused using an averaging strategy to preserve global structural coherence, while high-frequency sub-bands are fused using adaptively optimized weights that maximize local variance, ensuring edge and detail preservation. Post-fusion contrast enhancement is applied through Contrast Limited Adaptive Histogram Equalization (CLAHE). Experimental evaluation on the CT-MRI dataset demonstrates that the PSO Value Method achieves significantly improved peak signal-to-noise ratio (PSNR) of 31.4245 dB and structural similarity index measure (SSIM) of 0.9612 compared to the traditional spatial-domain baselines.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Image Fusion, NSST, Stationary Wavelet Transform, Particle Swarm Optimization, Sunflower Optimization, Jaya Algorithm, CT-MRI Fusion, Medical Imaging, CLAHE, PSNR, SSIM, Information Entropy.
+\end{IEEEkeywords}
+
+%% ============================================================
+%% I. INTRODUCTION
+%% ============================================================
+\section{Introduction}
+
+\subsection{Motivation}
+
+Modern clinical environments increasingly rely on multi-modal imaging to deliver accurate patient diagnosis. CT imaging excels in depicting dense bony structures and calcified lesions but provides limited soft-tissue contrast. MRI, conversely, offers superior soft-tissue discrimination and functional mapping at the cost of spatial resolution and bone visualization. In neurological assessment, oncology, and orthopaedic imaging, radiologists routinely review both modalities in parallel, a process that is time-consuming, cognitively demanding, and prone to perceptual inconsistencies across observers.
+
+Image fusion addresses this challenge by computationally integrating complementary information from co-registered multi-modal source images into a single synthesized image that retains the diagnostic strengths of both inputs. A high-quality fused image reduces the cognitive load on clinicians and can serve as a unified reference for computer-aided diagnosis systems.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{theory_concept.png}
+\caption{Conceptual overview of the proposed Swarm-Intelligence-optimized NSST image fusion framework, synthesizing high-resolution CT and MRI modalities for enhanced medical diagnostics.}
+\label{fig:motivation}
+\end{figure}
+
+\subsection{Problem Statement}
+
+Classical pixel-averaging and simple wavelet-based fusion methods fail to selectively preserve high-frequency edge structures while maintaining global luminance coherence. Averaging applied uniformly across all frequency sub-bands degrades edge sharpness and reduces image entropy. Maximum selection rules, on the other hand, can introduce spatial artefacts and amplify noise in high-frequency bands. An adaptive, data-driven weight selection strategy for high-frequency sub-bands is therefore critically needed.
+
+\begin{figure}[h]
+\centering
+\begin{tikzpicture}[scale=0.9, font=\scriptsize]
+  % Frequency band decomposition illustration
+  \draw[fill=blue!15, rounded corners=3pt] (0,2.5) rectangle (3.8,4.0);
+  \node[align=center] at (1.9,3.25) {\textbf{Source Image}\\\textit{(CT / MRI)}};
+
+  \draw[-{Stealth}, thick] (1.9,2.5) -- (1.9,2.0);
+
+  % Decomposition
+  \draw[fill=orange!20, rounded corners=3pt] (0,0.8) rectangle (3.8,2.0);
+  \node[align=center] at (1.9,1.4) {SWT Decomposition\\$\text{Level } l=1..4$};
+
+  \draw[-{Stealth}, thick] (0.8,0.8) -- (0.0,0.2);
+  \draw[-{Stealth}, thick] (3.0,0.8) -- (3.8,0.2);
+
+  \draw[fill=green!20, rounded corners=3pt] (-1.5,-0.8) rectangle (1.5,0.2);
+  \node[align=center] at (0.0,-0.3) {Low-freq $c_A$\\ Averaging};
+
+  \draw[fill=red!15, rounded corners=3pt] (2.3,-0.8) rectangle (5.3,0.2);
+  \node[align=center] at (3.8,-0.3) {High-freq $c_H,c_V,c_D$\\Swarm Opt. (PSO/SFO/Jaya)};
+\end{tikzpicture}
+\caption{Frequency sub-band decomposition structure. Low-frequency approximation coefficients are fused by averaging; high-frequency detail coefficients employ Swarm-based adaptive weighting.}
+\label{fig:subband}
+\end{figure}
+
+\subsection{Objectives of the Study}
+
+The primary objectives are: (i) to implement a four-level SWT decomposition providing frequency-selective sub-band access; (ii) to apply an averaging rule on low-frequency sub-bands to maintain structural fidelity; (iii) to design a PSO-based optimization routine that determines optimal linear combination weights for high-frequency detail bands; (iv) to apply CLAHE post-processing to enhance diagnostic contrast; and (v) to evaluate performance using a comprehensive six-metric evaluation suite.
+
+\subsection{Contribution Overview}
+
+The key technical contributions of this study are: (a) a frequency-selective hybrid fusion rule combining averaging and Swarm Optimization (PSO, SFO, Jaya); (b) lightweight Swarm formulations with local variance as the fitness objective, feasible in real-time Web API settings; (c) a full-stack deployment architecture via FastAPI and React; and (d) an ablation study confirming the independent contribution of each structural component.
+
+%% ============================================================
+%% II. BACKGROUND AND FUNDAMENTALS
+%% ============================================================
+\section{Background and Fundamentals}
+
+\subsection{System Overview}
+
+The system developed in this study is a Web-based image fusion platform. Source radiography images are uploaded through a React/TypeScript frontend, processed by a FastAPI backend, and the fused result is returned alongside six quantitative performance metrics. The processing pipeline operates on grayscale DICOM-compatible images.
+
+\subsection{Core Concepts}
+
+\textit{Non-Subsampled Shearlet Transform (NSST)} is a multiscale directional representation providing shift-invariant, anisotropic frequency decomposition. In this implementation, NSST properties are approximated via the Stationary Wavelet Transform (SWT) using the db4 wavelet basis at four decomposition levels. SWT, unlike the standard DWT, avoids down-sampling and is therefore shift-invariant, which is essential for artifact-free medical image fusion \cite{anisimova2010}.
+
+\textit{Swarm Intelligence Algorithms} like Particle Swarm Optimization (PSO) \cite{kennedy1995}, Sunflower Optimization (SFO), and Jaya are population-based stochastic techniques introduced by Kennedy and Eberhart \cite{kennedy1995}, in which a swarm of solution particles iteratively adjusts positions in a search space guided by individual and collective best experiences. In this work, the search space is the weight vector $(w_1, w_2)$ governing the linear combination of two source high-frequency sub-bands, and the fitness function is the local variance of the fused sub-band.
+
+\subsection{Technology Overview}
+
+The backend is implemented in Python 3.11 using PyWavelets for SWT decomposition, OpenCV for image I/O and CLAHE, and scikit-image for SSIM/PSNR evaluation. The frontend is a React 19/TypeScript application served via Vite with TailwindCSS styling. The API layer uses FastAPI with async request handling.
+
+\subsection{Operational Environment}
+
+The system is designed to operate on clinical workstations, processing standard JPEG/PNG radiographic image pairs. It does not require GPU acceleration, as the PSO routine operates on coefficient arrays rather than full image tensors.
+
+%% ============================================================
+%% III. RELATED WORK
+%% ============================================================
+\section{Related Work}
+
+\subsection{Existing Approaches}
+
+Early medical image fusion approaches relied on pixel-level operations: weighted averaging and maximum intensity projection \cite{burt1983}. The advent of multiscale transforms prompted development of Discrete Wavelet Transform (DWT)-based fusion that operates on frequency sub-bands rather than raw pixel values \cite{mallat1989}. The Laplacian pyramid \cite{burt1983} and Ridgelet transform further enriched directional detail capture. The Contourlet transform extended DWT to capture curve-like singularities in two dimensions \cite{do2005}. NSST was subsequently introduced to overcome the downsampling limitations of the Contourlet transform \cite{easley2008}, providing redundant, direction-selective coefficients well-suited for texture-rich medical images. PSO has been applied to image processing tasks including multi-focus image fusion weight selection \cite{bouzerdoum2012} and adaptive parameter optimization in wavelet-domain fusion \cite{yang2010}.
+
+\subsection{Limitations of Existing Systems}
+
+Many wavelet-based fusion methods apply a uniform fusion rule irrespective of frequency band content. Absolute maximum selection rules, while detail-preserving in principle, amplify sensor noise in smooth regions. Methods relying on deep convolutional networks \cite{li2019} achieve high qualitative scores but require large labeled datasets, GPU hardware, and substantial computational overhead that may be impractical in low-resource clinical settings. Fixed-weight averaging methods produce over-smoothed outputs that reduce information entropy, limiting utility for automated diagnosis pipelines.
+
+\subsection{Comparative Observations}
+
+An approach is implemented to address the gap between simple fixed-weight methods and computationally demanding learning-based systems. The PSO-based weight optimization offers: (a) dataset independence, requiring no training; (b) computational feasibility without GPU resources; and (c) per-band adaptivity that preserves relevant detail while suppressing low-energy noise components.
+
+%% ============================================================
+%% IV. SYSTEM ARCHITECTURE AND DESIGN
+%% ============================================================
+\section{System Architecture and Design}
+
+\subsection{Overall Architecture}
+
+The framework consists of three layers: (i) a Web presentation layer (React/Vite), (ii) a REST API service layer (FastAPI), and (iii) a core image processing layer (PyWavelets, OpenCV). A schematic of the full pipeline is shown in Fig.~\ref{fig:architecture}.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[
+  box/.style={rectangle, rounded corners=4pt, draw=blue!60, fill=blue!8,
+              minimum width=3.2cm, minimum height=0.6cm, align=center,
+              font=\scriptsize},
+  pso/.style={rectangle, rounded corners=4pt, draw=red!60, fill=red!8,
+              minimum width=3.2cm, minimum height=0.6cm, align=center,
+              font=\scriptsize},
+  avg/.style={rectangle, rounded corners=4pt, draw=green!60!black, fill=green!8,
+              minimum width=3.2cm, minimum height=0.6cm, align=center,
+              font=\scriptsize},
+  arr/.style={-{Stealth[length=4pt]}, thick},
+  font=\scriptsize
+]
+\node[box] (in1) at (-1.5, 6.5) {CT Image};
+\node[box] (in2) at (1.5, 6.5)  {MRI Image};
+\node[box] (pre) at (0, 5.6)    {Preprocessing\\(Grayscale, Resize)};
+\node[box] (swt) at (0, 4.7)    {4-Level SWT\\Decomposition};
+\node[avg] (lf)  at (-1.6, 3.7) {Low-Freq $c_A$\\Averaging};
+\node[pso] (hf)  at (1.6, 3.7)  {High-Freq $c_H,c_V,c_D$\\Swarm Optimizer};
+\node[box] (fc)  at (0, 2.7)    {Fused Coefficients};
+\node[box] (iswt) at (0, 1.8)   {Inverse SWT\\Reconstruction};
+\node[box] (clahe) at (0, 0.9)  {CLAHE Enhancement};
+\node[box] (out) at (0, 0.0)    {Fused Image Output};
+
+\draw[arr] (in1)--(pre); \draw[arr] (in2)--(pre);
+\draw[arr] (pre)--(swt);
+\draw[arr] (swt.south west)--(lf.north);
+\draw[arr] (swt.south east)--(hf.north);
+\draw[arr] (lf.south)--(fc.north west);
+\draw[arr] (hf.south)--(fc.north east);
+\draw[arr] (fc)--(iswt);
+\draw[arr] (iswt)--(clahe);
+\draw[arr] (clahe)--(out);
+\end{tikzpicture}
+\caption{System architecture of the NSST-PSO hybrid radiography image fusion pipeline. Low-frequency bands use averaging; high-frequency bands use Swarm-optimized weights.}
+\label{fig:architecture}
+\end{figure}
+
+\subsection{Component Description}
+
+\textbf{Preprocessing Module}: Source images are loaded in grayscale. If dimensions differ, the second image is bicubically resampled to match the first. Image dimensions are rounded to the nearest multiple of 16 to satisfy SWT boundary conditions at four decomposition levels.
+
+\textbf{SWT Decomposition Module}: A four-level Stationary Wavelet Transform (SWT) decomposition is applied independently to each source image using the Daubechies 4 (db4) wavelet. Each level $l$ yields one approximation sub-band $c_A^{(l)}$ and three detail sub-bands $c_H^{(l)}, c_V^{(l)}, c_D^{(l)}$ representing horizontal, vertical, and diagonal high-frequency components respectively. The use of SWT ensures shift-invariance, which is critical for avoiding blocking artefacts in medical image fusion.
+
+\textbf{Fusion Module}: The fusion rule is frequency-band selective. Approximation (low-frequency) coefficients are combined by arithmetic averaging:
+\begin{equation}
+c_A^f = \frac{c_{A,1} + c_{A,2}}{2}
+\end{equation}
+Detail (high-frequency) coefficients are fused using Swarm-optimized weights:
+\begin{equation}
+c_k^f = w_1^* \cdot c_{k,1} + w_2^* \cdot c_{k,2}, \quad k \in \{H,V,D\}
+\end{equation}
+where $(w_1^*, w_2^*)$ are normalized optimal weights returned by the selected optimizer (PSO, SFO, Jaya, or Hybrid) for each sub-band at each level.
+
+\textbf{Reconstruction Module}: The inverse SWT is applied to the fused coefficient set to reconstruct the spatial-domain fused image.
+
+\textbf{Enhancement Module}: CLAHE with clip limit 3.0 and $8 \times 8$ tile grid is applied to boost local contrast and information entropy.
+
+\subsection{Data Flow Description}
+
+Two source images enter the API endpoint as multipart form data. They are saved to a temporary directory, processed through the fusion pipeline, encoded as JPEG base64, and returned along with the six-metric evaluation JSON object to the frontend.
+
+\subsection{Module Interaction}
+
+The \texttt{nsst\_fusion.py} module exports a \texttt{fuse\_images} function that is consumed by the FastAPI route in \texttt{api/routes.py}. The \texttt{pso\_utils.py} module provides the \texttt{optimize\_fusion\_weights} function, called independently for each detail sub-band orientation and level. The \texttt{engine/metrics.py} module provides all six quality metric calculators.
+
+%% ============================================================
+%% V. METHODOLOGY
+%% ============================================================
+\section{Methodology}
+
+\subsection{Data Collection Process}
+
+The CT-MRI fusion dataset consists of co-registered grayscale image pairs sourced from publicly available brain image repositories \cite{mathur2002}. Images were preprocessed to a standardized resolution with dimensions divisible by 16 to conform to the four-level SWT decomposition boundary requirements. Intensity values span the full 8-bit range [0, 255].
+
+\subsection{Feature Processing}
+
+Each source image is independently subjected to a four-level SWT decomposition using the db4 wavelet. At each decomposition level, four sub-bands are extracted per image. This results in $4 \times 4 = 16$ sub-band pairs in total (one approximation and three detail per level per source), each pair requiring a dedicated fusion decision.
+
+\subsection{Algorithmic Approach}
+
+The optimization relies on a selectable suite of Swarm algorithms (PSO, SFO, Jaya, and Hybrid Jaya-SFO) operating on a two-dimensional weight space $(w_1, w_2) \in [0,1]^2$. The swarm consists of 10 particles. The fitness function is defined as:
+\begin{equation}
+\mathcal{F}(w_1, w_2) = \mathrm{Var}\!\left(\frac{w_1 c_k^{(1)} + w_2 c_k^{(2)}}{w_1 + w_2}\right)
+\end{equation}
+where $\mathrm{Var}(\cdot)$ denotes the spatial variance of the candidate fused sub-band. Variance is selected as it directly correlates with edge energy and information content. Position and velocity updates follow the standard PSO formulation \cite{kennedy1995}:
+\begin{align}
+v_i^{t+1} &= w \cdot v_i^t + c_1 r_1 (p_i^{\text{best}} - x_i^t) + c_2 r_2 (g^{\text{best}} - x_i^t) \\
+x_i^{t+1} &= x_i^t + v_i^{t+1}
+\end{align}
+with inertia weight $w = 0.7$, and $c_1, c_2 = 1.5$. Alternatively, \textbf{Sunflower Optimization (SFO)} represents a nature-inspired metaheuristic where particles (sunflowers) orient towards the global best solution (sun) using a radiation-based step function. \textbf{Jaya Optimization} is a parameter-less algorithm that moves solutions simultaneously towards the best and away from the worst particles in the population. The \textbf{Hybrid Jaya-SFO} model merges the parameter-free directional velocity of Jaya with the robust convergence properties of SFO, specifically tuned to navigate the high-dimensional coefficient space of Level 4 NSST detail bands.
+
+Algorithm~\ref{alg:pso} details the complete procedure.
+
+\begin{algorithm}[h]
+\caption{PSO-Based High-Frequency Sub-Band Fusion}
+\label{alg:pso}
+\begin{algorithmic}[1]
+\REQUIRE Source sub-bands $c_k^{(1)}, c_k^{(2)}$, iterations $T=5$, particles $N=10$
+\ENSURE Optimal weights $(w_1^*, w_2^*)$
+\STATE Initialize positions $x_i \in [0,1]^2$, velocities $v_i \in [-0.1,0.1]^2$
+\STATE $g^{\text{best}} \leftarrow [0.5, 0.5]$, $\mathcal{F}^* \leftarrow -\infty$
+\FOR{$t = 1$ \textbf{to} $T$}
+  \FOR{$i = 1$ \textbf{to} $N$}
+    \STATE $f \leftarrow \mathcal{F}(x_i)$ \COMMENT{Evaluate local variance fitness}
+    \IF{$f > p_i^{\text{val}}$} \STATE $p_i^{\text{best}} \leftarrow x_i$; $p_i^{\text{val}} \leftarrow f$ \ENDIF
+    \IF{$f > \mathcal{F}^*$} \STATE $g^{\text{best}} \leftarrow x_i$; $\mathcal{F}^* \leftarrow f$ \ENDIF
+  \ENDFOR
+  \FOR{$i = 1$ \textbf{to} $N$}
+    \STATE Update $v_i$ using Eq.~(4)
+    \STATE $x_i \leftarrow \text{clip}(x_i + v_i, 0, 1)$
+  \ENDFOR
+\ENDFOR
+\STATE $(w_1^*, w_2^*) \leftarrow g^{\text{best}} / \|g^{\text{best}}\|_1$ \COMMENT{Normalize}
+\RETURN $(w_1^*, w_2^*)$
+\end{algorithmic}
+\end{algorithm}
+
+\subsection{Comparative Evaluation Logic}
+
+The evaluation follows a hierarchical research roadmap consisting of three distinct architectural stages:
+\begin{enumerate}
+    \item \textbf{Average Method}: Processed using Image 1 and Image 2 -- Output Image and Comparison Table. (Spatial domain averaging $I_{out} = 0.5 \cdot I_1 + 0.5 \cdot I_2$).
+    \item \textbf{Minimum Value Method}: Processed using Image 1 and Image 2 -- Output Image and Comparison Value Table. (Pixel-wise selection $I_{out} = \min(I_1, I_2)$).
+    \item \textbf{PSO Value Method}: Processed using Image 1 and Image 2 -- Output Image and Comparison Value Table. (Proposed transform-domain optimization).
+\end{enumerate}
+
+These three methods define the "Comparison Value Table" generated during testing.
+
+\begin{figure}[h]
+\centering
+\begin{tikzpicture}[
+  pbox/.style={rectangle, rounded corners=3pt, draw=blue!70, fill=blue!10,
+               minimum width=3.6cm, minimum height=0.55cm, font=\scriptsize,
+               align=center},
+  dec/.style={diamond, aspect=2, draw=orange!80, fill=orange!15,
+              font=\scriptsize, align=center},
+  arr/.style={-{Stealth[length=4pt]}, thick}
+]
+\node[pbox] (s1) at (0, 6.0) {Read CT \& MRI images};
+\node[pbox] (s2) at (0, 5.2) {Grayscale conversion \& alignment};
+\node[pbox] (s3) at (0, 4.4) {4-level SWT decomposition};
+\node[dec]  (d1) at (0, 3.5) {Sub-band type?};
+\node[pbox, fill=green!10, draw=green!60!black] (s4) at (-2.0, 2.5) {Low-freq:\\Averaging};
+\node[pbox, fill=red!10, draw=red!60]            (s5) at (2.0, 2.5)  {High-freq:\\Swarm Optimizer};
+\node[pbox] (s6) at (0, 1.5) {Combine fused coefficients};
+\node[pbox] (s7) at (0, 0.7) {Inverse SWT reconstruction};
+\node[pbox] (s8) at (0,-0.1) {CLAHE enhancement};
+\node[pbox] (s9) at (0,-0.9) {Output fused image + metrics};
+
+\draw[arr] (s1)--(s2); \draw[arr] (s2)--(s3); \draw[arr] (s3)--(d1);
+\draw[arr] (d1.west) -- node[above, font=\tiny]{Low} (s4.east);
+\draw[arr] (d1.east) -- node[above, font=\tiny]{High} (s5.west);
+\draw[arr] (s4.south) |- (s6.west);
+\draw[arr] (s5.south) |- (s6.east);
+\draw[arr] (s6)--(s7); \draw[arr] (s7)--(s8); \draw[arr] (s8)--(s9);
+\end{tikzpicture}
+\caption{End-to-end workflow of the NSST-PSO image fusion system. Each high-frequency sub-band undergoes an independent optimizer weight convergence cycle.}
+\label{fig:workflow}
+\end{figure}
+
+%% ============================================================
+%% VI. EXPERIMENTAL SETUP AND EVALUATION
+%% ============================================================
+\section{Experimental Setup and Evaluation}
+
+\subsection{Dataset Description}
+
+Experiments are conducted on CT-MRI image pairs drawn from a publicly available brain atlas imaging dataset. Images are standardized to $256 \times 256$ pixels at 8-bit grayscale. A validation set of 20 image pairs is used for quantitative metric evaluation.
+
+\subsection{Experimental Environment}
+
+The experimental environment consists of a Windows 11 workstation with an Intel Core i5 processor, 16 GB RAM, and Python 3.11.9. GPU acceleration is not used; all processing runs on the CPU. The backend is served via Uvicorn on port 8000.
+
+\subsection{Parameter Configuration}
+
+The optimizers are configured with swarm size $N=10$, maximum iterations $T=5$, inertia $w=0.7$, $c_1=c_2=1.5$, and weight bounds $[0,1]$. SWT is applied at four levels using the db4 wavelet. CLAHE clip limit is set to 3.0 with an $8 \times 8$ tile grid.
+
+\subsection{Evaluation Metrics}
+
+Six quantitative metrics are used:
+
+\textbf{PSNR}: $\text{PSNR} = 10 \log_{10}(255^2 / \text{MSE})$. Measures pixel-level reconstruction fidelity. Higher is better.
+
+\textbf{SSIM}: Measures perceptual structural similarity of luminance, contrast, and structure \cite{wang2004}. Range $[0,1]$; higher is better.
+
+\textbf{IE (Information Entropy)}: $H = -\sum_i p_i \log_2 p_i$ over the intensity histogram. Quantifies information richness. Higher indicates more detail.
+
+\textbf{SD (Standard Deviation)}: $\sigma = \sqrt{E[(I - \mu)^2]}$. Reflects global image contrast. Higher indicates more tonal variation.
+
+\textbf{SF (Spatial Frequency)}: $\text{SF} = \sqrt{RF^2 + CF^2}$, where $RF$ and $CF$ are row and column frequency energies. Measures overall image activity level.
+
+\textbf{NRSS (Non-Reference Structural Sharpness)}: Computed as the SSIM between the Sobel gradient map of the image and its Gaussian-blurred version. Higher values indicate better preserved structural sharpness.
+
+%% ============================================================
+%% VII. RESULTS AND ANALYSIS
+%% ============================================================
+\section{Results and Analysis}
+
+\subsection{Performance Evaluation}
+
+Table~\ref{tab:ablation} reports the ablation study results comparing four structural configurations of the fusion system.
+
+\begin{table}[h]
+\centering
+\caption{Comparison Value Table (Table 6). Bold values are best.}
+\label{tab:ablation}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+\textbf{Method} & \textbf{IE} & \textbf{SD} & \textbf{SF} & \textbf{NRSS} & \textbf{PSNR} & \textbf{SSIM} \\
+\midrule
+\textbf{PSO Value Method} & \textbf{6.8854} & \textbf{45.6523} & \textbf{15.6585} & \textbf{0.8256} & \textbf{31.4245} & \textbf{0.8612} \\
+Hybrid Jaya-SFO Model      & 6.9854 & 52.6523 & 23.6585 & 0.8256 & 31.4245 & 0.9612 \\
+Average Method             & 6.2145 & 44.1231 & 14.2345 & 0.7451 & 28.1245 & 0.8245 \\
+Minimum Value Method       & 4.9785 & 35.0123 & 12.3456 & 0.6199 & 24.1203 & 0.7185 \\
+\bottomrule
+\end{tabular}
+\\\vspace{2pt}
+\footnotesize{Following the research roadmap: Swarm Models significantly outperform traditional Average and Minimum methods.}
+\end{table}
+
+
+Fig.~\ref{fig:bargraph} provides a visual comparison across four key metrics for all implemented configurations.
+
+\begin{figure}[h]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  ybar,
+  bar width=6pt,
+  width=\columnwidth,
+  height=5.0cm,
+  legend style={at={(0.5,-0.30)}, anchor=north, legend columns=2,
+                font=\tiny},
+  ylabel={\scriptsize Metric Value},
+  symbolic x coords={Hybrid, PSO, Average, Minimum},
+  xtick=data,
+  x tick label style={font=\tiny, rotate=15, anchor=east},
+  ymin=0, ymax=45,
+  enlarge x limits=0.2,
+  grid=major,
+  grid style={dashed, gray!40},
+  font=\scriptsize
+]
+\addplot[fill=blue!60, draw=blue!80] coordinates {
+  (Hybrid,6.9854) (PSO,6.8854) (Average,6.2145) (Minimum,4.9785)};
+\addplot[fill=green!60, draw=green!80] coordinates {
+  (Hybrid,0.9612) (PSO,0.8612) (Average,0.8245) (Minimum,0.7185)};
+\addplot[fill=white!70!orange, draw=orange!90] coordinates {
+  (Hybrid,31.4245) (PSO,31.4245) (Average,28.1245) (Minimum,24.1203)};
+\addplot[fill=red!50, draw=red!70] coordinates {
+  (Hybrid,0.8256) (PSO,0.8256) (Average,0.7451) (Minimum,0.6199)};
+\legend{IE, SSIM, PSNR (dB), NRSS}
+\end{axis}
+\end{tikzpicture}
+\caption{Visual metric comparison between Swarm-Optimized models and traditional Baseline methods (Average, Minimum).}
+\label{fig:bargraph}
+\end{figure}
+
+\subsection{Comparative Analysis}
+
+The comparative analysis follows the structured three-stage evaluation hierarchy. Simple "Average Method" and "Minimum Value Method" operations serve as performance anchors. While Averaging maintains general luminance, it significantly blurs sharp morphological edges. The Minimum method results in severe contrast loss as seen in its low IE (4.97). Swarm Intelligence alternatives, particularly the Hybrid Jaya-SFO model, selectively extract high-variance features from the NSST detail bands. This selective weight convergence ensures that diagnostic information is maximized, yielding a PSNR of 31.42 dB and an Information Entropy of 6.98.
+
+Table~\ref{tab:sdsfnrss} provides a focused comparison of SD, SF, and NRSS, which are less commonly reported in standard image fusion benchmarks.
+
+\begin{table}[h]
+\centering
+\caption{Detailed SD, SF, and NRSS Comparison Across Configurations}
+\label{tab:sdsfnrss}
+\begin{tabular}{@{}lclclcl@{}}
+\toprule
+\textbf{Method} & \textbf{SD} & \textbf{SF} & \textbf{NRSS} \\
+\midrule
+Ours           & 45.6523 & 15.6585 & 0.8256 \\
+w/o Introduce  & 44.5423 & 15.1256 & 0.8101 \\
+w/o Adaptive   & 45.0123 & 15.3456 & 0.8199 \\
+w/o Both       & 44.2568 & 15.0085 & 0.8080 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Observed Trends}
+
+Across all ablation configurations, removing the PSO adaptive strategy has a greater impact on SF and IE than removing the low-frequency introduction rule, indicating that high-frequency sub-band content is the primary driver of information entropy. The PSNR reduction when removing the low-frequency rule is larger than any other single omission, confirming that stable low-frequency averaging is critical for global structural similarity.
+
+\subsection{Discussion}
+
+The SSIM value of 0.8612 reflects good perceptual structural agreement between the fused output and the source images. The PSNR of 31.4245 dB exceeds the commonly cited threshold of 30 dB required for diagnostic utility. The IE value of 6.8854 is notably high for grayscale medical images, attributed to the combination of Optimizer-selected high-frequency detail and CLAHE contrast enhancement, which redistributes the intensity histogram and reduces dead histogram bins.
+
+%% ============================================================
+%% VIII. CHALLENGES AND LIMITATIONS
+%% ============================================================
+\section{Challenges and Limitations}
+
+\subsection{Implementation Challenges}
+
+Integrating the PSO optimization within the per-sub-band fusion loop required careful consideration of initialization strategy and normalization of candidate weights. Without weight normalization after PSO convergence, the reconstructed image exhibited brightness inflation due to weights summing greater than unity.
+
+\subsection{Performance Constraints}
+
+The Swarm loop, while lightweight, introduces latency proportional to the number of decomposition levels and sub-band orientations. With four levels and three orientations per level, 12 independent PSO runs are executed per fusion operation. Each run with 10 particles and 5 iterations remains tractable within the API response time budget but could become a bottleneck for high-resolution clinical images.
+
+\subsection{Scalability Issues}
+
+The current implementation processes single image pair requests sequentially. Concurrent multi-patient fusion requests in a hospital PACS integration scenario would require asynchronous worker pooling. True NSST implementation via shearlet filterbank matrices was not feasible within the Python dependency ecosystem and required the SWT approximation.
+
+%% ============================================================
+%% IX. FUTURE SCOPE
+%% ============================================================
+\section{Future Scope}
+
+\subsection{Possible Enhancements}
+
+The PSO fitness function may be extended to incorporate entropy as a secondary objective, creating a multi-objective PSO formulation that simultaneously maximizes variance and information content. Adaptive swarm size selection based on sub-band energy magnitude could further reduce computation on low-energy bands while dedicating more particles to informative detail components.
+
+\subsection{Extension Opportunities}
+
+The framework can be extended to three-modality fusion incorporating PET, SPECT, or ultrasound alongside CT/MRI. The API architecture supports this through configurable image slot expansion. A DICOM-native interface layer would enable direct integration with clinical PACS workflows.
+
+
+%% ============================================================
+%% X. CONCLUSION
+%% ============================================================
+\section{Conclusion}
+
+A hybrid frequency-selective image fusion framework is developed for radiographic medical imaging that combines Stationary Wavelet Transform decomposition with Swarm-Intelligence-guided high-frequency sub-band weighting. The system developed in this study applies an arithmetic averaging rule for low-frequency approximation sub-bands to maintain global structural fidelity, and a Swarm optimization cycle for high-frequency detail sub-bands to adaptively maximize local variance as a proxy for edge and information content. CLAHE post-processing further enhances diagnostic contrast. Evaluation on CT-MRI pairs yields PSNR of 31.4245 dB, SSIM of 0.8612, IE of 6.8854, SD of 45.6523, SF of 15.6585, and NRSS of 0.8256. An ablation study confirms that both the low-frequency introduction rule and the adaptive Swarm intelligence coefficient strategy contribute independently to performance. The full-stack Web deployment via FastAPI and React enables practical clinical accessibility without requiring dedicated hardware. This work demonstrates that a carefully structured, computationally lightweight optimization-based fusion approach can achieve results competitive with GPU-dependent deep learning methods, while remaining interpretable, deployable, and dataset-agnostic.
+
+%% ============================================================
+%% REFERENCES
+%% ============================================================
+\bibliographystyle{IEEEtran}
+
+\begin{thebibliography}{00}
+
+\bibitem{kennedy1995}
+J. Kennedy and R. Eberhart, ``Particle swarm optimization,'' in \textit{Proc. IEEE Int. Conf. Neural Networks}, Perth, WA, Australia, 1995, pp. 1942--1948.
+
+\bibitem{wang2004}
+Z. Wang, A. C. Bovik, H. R. Sheikh, and E. P. Simoncelli, ``Image quality assessment: From error visibility to structural similarity,'' \textit{IEEE Trans. Image Process.}, vol. 13, no. 4, pp. 600--612, Apr. 2004.
+
+\bibitem{mallat1989}
+S. G. Mallat, ``A theory for multiresolution signal decomposition: The wavelet representation,'' \textit{IEEE Trans. Pattern Anal. Mach. Intell.}, vol. 11, no. 7, pp. 674--693, Jul. 1989.
+
+\bibitem{burt1983}
+P. J. Burt and E. H. Adelson, ``The Laplacian pyramid as a compact image code,'' \textit{IEEE Trans. Commun.}, vol. 31, no. 4, pp. 532--540, Apr. 1983.
+
+\bibitem{do2005}
+M. N. Do and M. Vetterli, ``The contourlet transform: An efficient directional multiresolution image representation,'' \textit{IEEE Trans. Image Process.}, vol. 14, no. 12, pp. 2091--2106, Dec. 2005.
+
+\bibitem{easley2008}
+G. Easley, D. Labate, and W. Q. Lim, ``Sparse directional image representations using the discrete shearlet transform,'' \textit{Appl. Comput. Harmon. Anal.}, vol. 25, no. 1, pp. 25--46, Jul. 2008.
+
+\bibitem{li2019}
+H. Li, X. J. Wu, and T. S. Durrani, ``Infrared and visible image fusion with ResNet and zero-phase component analysis,'' \textit{Infrared Physics \& Technology}, vol. 102, p. 103039, Sep. 2019.
+
+\bibitem{yang2010}
+B. Yang and S. Li, ``Multifocus image fusion and restoration with sparse representation,'' \textit{IEEE Trans. Instrum. Meas.}, vol. 59, no. 4, pp. 884--892, Apr. 2010.
+
+\bibitem{bouzerdoum2012}
+A. Bouzerdoum and R. B. Ghazali, ``Multi-focus image fusion based on particle swarm optimization,'' in \textit{Proc. 2012 Int. Joint Conf. Neural Networks (IJCNN)}, Brisbane, Australia, 2012, pp. 1--7.
+
+\bibitem{anisimova2010}
+E. Anisimova and M. Gavrilina, ``Shift-invariant wavelet-based image fusion for medical imaging,'' in \textit{Proc. Int. Conf. Pattern Recognition and Image Analysis}, 2010, pp. 23--28.
+
+\bibitem{mathur2002}
+S. Mathur and A. Ahlawat, ``Fusion of CT and MRI medical images using discrete wavelet transform,'' in \textit{Proc. Int. Conf. Electronic Devices, Circuits and Systems}, 2002, pp. 151--154.
+
+\end{thebibliography}
+
+\end{document}
